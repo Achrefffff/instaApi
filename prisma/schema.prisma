@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model InstagramAccount {
+  id                 Int               @id @default(autoincrement())
+  igUserId           String            @unique
+  username           String
+  isActive           Boolean           @default(true)
+  profilePictureUrl  String?
+  followersCount     Int?
+  followsCount       Int?
+  mediaCount         Int?
+  pageId             String?
+  encryptedPageToken String? @db.Text
+  encryptedUserToken String? @db.Text
+  tokenExpiresAt     DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  media              InstagramMedia[]
+  syncStatus         InstagramSyncStatus?
+}
+
+model InstagramMedia {
+  id           Int       @id @default(autoincrement())
+  igMediaId    String    @unique
+  igUserId     String
+  mediaType    String
+  mediaUrl     String?
+  thumbnailUrl String?
+  permalink    String?
+  caption      String?
+  timestamp    DateTime?
+  childrenJson Json?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  account      InstagramAccount @relation(fields: [igUserId], references: [igUserId])
+
+  @@index([igUserId])
+  @@index([timestamp])
+}
+
+model InstagramSyncStatus {
+  id           Int      @id @default(autoincrement())
+  igUserId     String   @unique
+  lastSyncedAt DateTime?
+  lastSyncStatus String?
+  lastSyncNewCount Int?
+  lastSyncError String?
+  account      InstagramAccount @relation(fields: [igUserId], references: [igUserId])
+}
